@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EB">
+<title>Laqta — Photo/Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Italianno&family=Space+Mono:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap">
+<style>
+/* VOICE: هادي، واثق، مجلة أزياء — كلام قليل
+   IDEA: صفحة أرشيف تحريري لفوتو بوث: عناوين ضخمة، تسميات بين أقواس، أبيض وأسود ولمسة حمراء
+   PICTURE: بوث أسود بستارة حمراء بالنص، حوله ملاحظات مرقّمة
+   COLOUR+TYPE: أوف وايت F4F1EB، حبر 111، أحمر C1201B — Anton + Italianno + Space Mono + IBM Plex Arabic
+   LAYOUT: شبكة واسعة، فراغ كثير، كل قسم يفصله خط رفيع */
+:root{color-scheme:light;--bg:#F4F1EB;--ink:#111;--mute:#77716a;--line:#d9d3c9;--red:#C1201B;--pad:max(5vw,20px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,p{margin:0;font-weight:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible,label:focus-within,input:focus-visible{outline:1.5px solid var(--red);outline-offset:4px}
+.en{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.86;direction:ltr}
+.scr{font-family:Italianno,cursive;color:var(--red);font-weight:400;line-height:.8;direction:ltr}
+.mono{font:400 11px/1.6 "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;direction:ltr}
+.band{padding:clamp(64px,10vw,140px) var(--pad);border-top:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--ink);font:600 15px/1 "IBM Plex Sans Arabic";transition:background .2s,color .2s}
+.pill.dark{background:var(--ink);color:var(--bg)}
+.pill:hover{background:var(--red);border-color:var(--red);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;flex:none;animation:rec 1.2s steps(2,start) infinite}
+@keyframes rec{to{visibility:hidden}}
+.rv{opacity:0;translate:0 24px;transition:opacity .9s,translate .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;translate:0 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;translate:0 0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="st" viewBox="-10 -10 20 20"><path d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10Z"/></symbol></svg>
+
+<!-- ===== opening curtain ===== -->
+<style>
+#veil{position:fixed;inset:0;z-index:400;display:flex;direction:ltr;cursor:pointer;background:transparent}
+#veil i{flex:1;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.06) 30%,rgba(0,0,0,.2) 55%,rgba(255,255,255,.05) 80%,rgba(0,0,0,.3)) 0 0/64px 100%,linear-gradient(#8f1512,#a81b16 40%,#7c100d);transition:transform 1.6s cubic-bezier(.75,0,.2,1)}
+#veil .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#F4F1EB;transition:opacity .5s}
+#veil .lbl b{display:block;font:400 clamp(110px,22vw,220px)/.7 Italianno;color:#F4F1EB}
+#veil .lbl .mono{opacity:.8;margin-top:22px}
+#veil.open i:first-child{transform:translateX(-101%)}#veil.open i:nth-child(2){transform:translateX(101%)}
+#veil.open .lbl{opacity:0}
+#veil.gone{display:none}
+</style>
+<div id="veil" role="button" aria-label="افتح الستارة"><i></i><i></i><div class="lbl"><div><b>Laqta</b><p class="mono">[ Photo / Booth — tap to enter ]</p></div></div></div>
+
+<!-- ===== top bar ===== -->
+<style>
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:16px;padding:22px var(--pad);direction:ltr}
+.top>*:nth-child(2){text-align:center}.top>*:nth-child(3){text-align:right}
+.top a{text-decoration:none}
+.top .brand{font:400 34px/.7 Italianno;color:var(--red);text-transform:none;letter-spacing:0}
+@media(max-width:600px){.top{grid-template-columns:1fr 1fr}.top>*:nth-child(2){display:none}}
+</style>
+<header class="top">
+  <a href="#" class="mono"><span class="brand">Laqta</span><br>Photo / Booth ®</a>
+  <p class="mono">[ Est. 2027 ]<br>Black &amp; white only</p>
+  <p class="mono">Riyadh [ <span id="clock">--:--</span> ]<br><a href="#modes">Step in ↘</a></p>
+</header>
+
+<!-- ===== hero ===== -->
+<style>
+.hero{padding:clamp(40px,7vw,90px) var(--pad) clamp(70px,10vw,130px);text-align:center;position:relative}
+.h1{position:relative;display:inline-block}
+.h1 .en{font-size:clamp(96px,24vw,330px);display:block}
+.h1 .scr{position:absolute;font-size:clamp(70px,15vw,210px);right:-2%;bottom:-.32em;rotate:-7deg;white-space:nowrap}
+.ar1{font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.3;margin-top:clamp(56px,7vw,90px)}
+.lead{color:var(--mute);max-width:30em;margin:16px auto 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
+.stagebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,360px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;max-width:1100px;margin:clamp(70px,9vw,120px) auto 0}
+.notes{display:grid;gap:44px}
+.note{border-top:1px solid var(--ink);padding-top:10px;text-align:start}
+.note .mono{color:var(--mute)}
+.note b{display:block;font:400 clamp(28px,3vw,40px)/.95 Anton;text-transform:uppercase;direction:ltr;margin:8px 0 4px}
+.note span{font-size:15px;color:var(--mute)}
+.notes.l .note{text-align:right}.notes.r .note{text-align:left}
+.notes.l .note b,.notes.l .mono{text-align:right}
+.booth{width:100%;cursor:pointer;display:block;position:relative}
+.booth svg{width:100%;height:auto;display:block;overflow:visible}
+.cur{transform-box:fill-box;transform-origin:100% 0;transition:transform .9s cubic-bezier(.6,.1,.2,1)}
+.booth:hover .cur{transform:scaleX(.9)}
+.booth.open .cur{transform:scaleX(.12)}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:sw 2.4s ease-in-out infinite}
+.leg.b{animation-delay:-1.2s}
+@keyframes sw{0%,100%{rotate:-7deg}50%{rotate:8deg}}
+.booth.open .leg{opacity:0;transition:opacity .2s}
+.glow{animation:hum 6s infinite}
+@keyframes hum{90%{opacity:1}91%{opacity:.4}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+.cap{margin-top:16px;color:var(--mute)}
+@media(max-width:820px){.stagebox{grid-template-columns:minmax(0,1fr);gap:40px}.booth{width:min(300px,78vw);margin:auto}.stagebox .notes{grid-template-columns:1fr 1fr;gap:28px 20px}.notes.l{order:2}.notes.r{order:3}.notes .note,.notes .note b,.notes .mono{text-align:right!important}}
+</style>
+<section class="hero">
+  <h1 class="h1 rv"><span class="en">Photo/</span><span class="scr">Booth</span></h1>
+  <p class="ar1 rv">ادخل. ابتسم. فلاش.</p>
+  <p class="lead rv">فوتو بوث بالأبيض والأسود على جوالك. أربع لقطات، عدّ تنازلي، فلاش، وشريط ينطبع قدامك وتحفظه. وتقدر تتصوّر مع شخص ثاني حتى لو كان بعيد.</p>
+  <div class="cta rv"><button class="pill dark" data-go="solo"><span class="dot"></span>صوّرني الحين</button><button class="pill" data-go="duoA">مع شخص ثاني</button></div>
+
+  <div class="stagebox">
+    <div class="notes l rv">
+      <div class="note"><p class="mono">[ 01 ]</p><b>4 Frames</b><span>أربع لقطات بشريط واحد</span></div>
+      <div class="note"><p class="mono">[ 02 ]</p><b>3 Seconds</b><span>عدّ تنازلي قبل كل فلاش</span></div>
+    </div>
+    <button class="booth rv" id="booth" data-go="solo" aria-label="ادخل البوث">
+      <svg viewBox="0 0 300 470" aria-hidden="true">
+        <ellipse cx="150" cy="458" rx="130" ry="9" fill="#111" opacity=".12"/>
+        <rect x="70" y="6" width="160" height="42" fill="#111"/>
+        <text class="glow" x="150" y="38" text-anchor="middle" font-family="Anton" font-size="28" letter-spacing="7" fill="#F4F1EB">PHOTOS</text>
+        <rect x="30" y="54" width="240" height="372" fill="#111"/>
+        <rect x="44" y="72" width="62" height="96" fill="none" stroke="#F4F1EB" stroke-width=".8" opacity=".6"/>
+        <g fill="#F4F1EB" opacity=".85"><rect x="62" y="80" width="26" height="18"/><rect x="62" y="100" width="26" height="18"/><rect x="62" y="120" width="26" height="18"/><rect x="62" y="140" width="26" height="18"/></g>
+        <text x="75" y="190" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#F4F1EB" opacity=".7">4 POSES</text>
+        <text x="75" y="202" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#F4F1EB" opacity=".7">FREE</text>
+        <rect x="68" y="224" width="14" height="30" fill="none" stroke="#F4F1EB" stroke-width=".8" opacity=".6"/>
+        <rect x="118" y="72" width="138" height="354" fill="#2a2522"/>
+        <rect x="118" y="72" width="138" height="3" fill="#F4F1EB" opacity=".5"/>
+        <g class="leg"><path d="M168 300h15l-2 70 3 22v9h-6l-2-6-8 7h-24q-6-1-2-7l18-12z" fill="#F4F1EB"/></g>
+        <g class="leg b"><path d="M196 300h15l-2 70 3 22v9h-6l-2-6-8 7h-24q-6-1-2-7l18-12z" fill="#F4F1EB"/></g>
+        <g class="cur"><path d="M118 75h138v222q-6 5-11.5 0t-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0-11.5 0Z" fill="#C1201B"/>
+          <g stroke="#000" stroke-opacity=".22" stroke-width="1.2"><path d="M129 76v220M141 76v220M152 76v220M164 76v220M175 76v220M187 76v220M198 76v220M210 76v220M221 76v220M233 76v220M244 76v220"/></g></g>
+        <rect x="30" y="426" width="240" height="22" fill="#111"/>
+        <rect x="110" y="434" width="80" height="4" fill="#F4F1EB" opacity=".5"/>
+      </svg>
+      <p class="mono cap">[ Tap the curtain ]</p>
+    </button>
+    <div class="notes r rv">
+      <div class="note"><p class="mono">[ 03 ]</p><b>B&amp;W Only</b><span>ثلاث فلاتر، كلها أبيض وأسود</span></div>
+      <div class="note"><p class="mono">[ 04 ]</p><b>For Two</b><span>نص منك ونص من صاحبك</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== marquee ===== -->
+<style>
+.mq{border-block:1px solid var(--ink);overflow:hidden;padding:14px 0;direction:ltr}
+.mq div{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq span{display:inline-flex;align-items:center;gap:40px;padding-right:40px;font:400 22px/1 Anton;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.mq svg{width:12px;fill:var(--red)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<!-- ===== modes ===== -->
+<style>
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;max-width:1200px;margin:0 auto clamp(40px,6vw,72px)}
+.head h2{display:flex;align-items:baseline;gap:.15em;flex-wrap:wrap;direction:ltr;justify-content:flex-end}
+.head h2 .en{font-size:clamp(64px,11vw,150px)}
+.head h2 .scr{font-size:clamp(56px,9vw,120px);margin-left:-.1em}
+.head p{color:var(--mute);max-width:24em}
+.list{max-width:1200px;margin:auto;border-bottom:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:70px minmax(0,1.2fr) minmax(0,1fr) 40px;gap:24px;align-items:center;width:100%;text-align:right;border-top:1px solid var(--ink);padding:26px 0;cursor:pointer;position:relative;transition:padding .3s}
+.row:hover{padding-inline-start:14px}
+.row .n{color:var(--mute);white-space:nowrap}
+.row .t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.row .t b{font-weight:700;font-size:clamp(30px,3.6vw,46px);line-height:1.15}
+.row .t .scr{font-size:clamp(40px,4.4vw,58px)}
+.row .d{color:var(--mute);font-size:15px}
+.row .ar{font:400 26px/1 "Space Mono";transition:transform .3s,color .3s;text-align:left}
+.row:hover .ar{transform:rotate(-45deg);color:var(--red)}
+.err{color:var(--red);font-size:14px;min-height:1.6em;max-width:1200px;margin:16px auto 0}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.head h2{justify-content:flex-start}.row{grid-template-columns:58px minmax(0,1fr) 26px;gap:6px 14px;padding:22px 0}.row .d{grid-column:2/3}.row .ar{grid-row:1;grid-column:3}}
+</style>
+<section class="band" id="modes">
+  <div class="head rv"><p>اختر طريقتك. كل شيء يصير داخل جهازك، والصور ما تنرفع لأي مكان.</p><h2><span class="en">Choose</span><span class="scr">your pose</span></h2></div>
+  <div class="list rv">
+    <button class="row" data-go="solo"><span class="mono n">[ 01 ]</span><span class="t"><b>لحالك</b><span class="scr">Solo</span></span><span class="d">أربع وضعيات، شريط واحد، وأنت النجم.</span><span class="ar">↖</span></button>
+    <button class="row" data-go="duoA"><span class="mono n">[ 02 ]</span><span class="t"><b>مع صاحبك</b><span class="scr">Duo</span></span><span class="d">صوّر نصّك من الكادر وأرسله، هو يكمّل من جهته.</span><span class="ar">↖</span></button>
+    <label class="row"><span class="mono n">[ 03 ]</span><span class="t"><b>وصلتك دعوة؟</b><span class="scr">Invite</span></span><span class="d">ارفع الصورة اللي أرسلها لك وكمّل الشريط.</span><span class="ar">↖</span><input type="file" id="invite" accept="image/*" hidden></label>
+  </div>
+  <p class="err" id="invErr" role="alert"></p>
+</section>
+
+<!-- ===== how duo works ===== -->
+<style>
+.how .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);max-width:1200px;margin:auto}
+.fr{aspect-ratio:4/5;background:#1b1a19;position:relative;overflow:hidden}
+.fr::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#5d5955,#1b1a19 70%)}
+.fr svg{position:absolute;inset:0;width:100%;height:100%}
+.how figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;align-items:baseline}
+.how figcaption span:last-child{color:var(--mute);font-size:15px}
+.how figure{margin:0}
+@media(max-width:760px){.how .grid{grid-template-columns:minmax(0,1fr);max-width:420px}}
+</style>
+<section class="band how">
+  <div class="head rv"><p>تصوّر نصّك، ترسله، وهو يكمّل الحركة من جهته. نص قلب منك ونص منه، ويطلع شريط واحد لكم.</p><h2><span class="en">Two</span><span class="scr">halves</span></h2></div>
+  <div class="grid">
+    <figure class="rv"><div class="fr"><svg viewBox="0 0 400 500"><line x1="200" y1="0" x2="200" y2="500" stroke="#C1201B" stroke-width="2" stroke-dasharray="6 8"/><rect x="0" y="0" width="200" height="500" fill="#F4F1EB" opacity=".08"/><path d="M200 340C250 300 290 260 290 215A45 45 0 0 0 200 205" fill="none" stroke="#F4F1EB" stroke-width="12" stroke-linecap="round"/></svg></div><figcaption><span class="mono">[ 01 — Your half ]</span><span>تصوّر نصّك</span></figcaption></figure>
+    <figure class="rv"><div class="fr"><svg viewBox="0 0 400 500"><g fill="none" stroke="#F4F1EB" stroke-width="2"><rect x="120" y="150" width="160" height="200"/><path d="M120 150l80 70 80-70"/></g><use href="#st" x="250" y="120" width="40" height="40" fill="#C1201B"/></svg></div><figcaption><span class="mono">[ 02 — Send ]</span><span>ترسل الدعوة</span></figcaption></figure>
+    <figure class="rv"><div class="fr"><svg viewBox="0 0 400 500"><line x1="200" y1="0" x2="200" y2="500" stroke="#C1201B" stroke-width="2" stroke-dasharray="6 8"/><path d="M200 340C150 300 110 260 110 215A45 45 0 0 1 200 205" fill="none" stroke="#C1201B" stroke-width="12" stroke-linecap="round"/><path d="M200 340C250 300 290 260 290 215A45 45 0 0 0 200 205" fill="none" stroke="#F4F1EB" stroke-width="12" stroke-linecap="round"/></svg></div><figcaption><span class="mono">[ 03 — Complete ]</span><span>هو يكمّل</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- ===== footer ===== -->
+<style>
+.foot{padding:clamp(60px,8vw,110px) var(--pad) calc(28px + var(--safe-b));border-top:1px solid var(--ink);text-align:center}
+.foot .en{font-size:clamp(90px,25vw,360px);display:block}
+.foot .scr{font-size:clamp(50px,9vw,120px);display:block;margin-top:-.25em;position:relative}
+.sig{display:inline-flex;align-items:baseline;gap:14px;text-decoration:none;margin-top:clamp(40px,6vw,70px);direction:ltr;flex-wrap:wrap;justify-content:center}
+.sig .scr{font-size:64px;transition:transform .3s}.sig:hover .scr{transform:rotate(-6deg)}.sig .mono:last-child{border-bottom:1px solid var(--ink)}
+.foot .meta{display:flex;justify-content:space-between;gap:16px;margin-top:clamp(40px,6vw,80px);direction:ltr;flex-wrap:wrap}
+</style>
+<footer class="foot">
+  <span class="en rv">Smile.</span><span class="scr rv">don't blink</span>
+  <a class="sig" href="https://instagram.com/this.nora1" target="_blank" rel="noopener"><span class="mono">[ Designed by ]</span><span class="scr">Nora</span><span class="mono">@this.nora1 ↗</span></a>
+  <div class="meta"><span class="mono">Laqta ’27</span><span class="mono">[ Photos stay on your device ]</span><span class="mono">© Nora</span></div>
+</footer>
+
+<!-- ===== inside the booth ===== -->
+<style>
+#stage,#print{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sbar{position:sticky;top:0;z-index:3;background:var(--bg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px var(--pad);border-bottom:1px solid var(--ink);direction:ltr}
+.sbar>*:last-child{justify-self:end}
+.sbar>*{white-space:nowrap}
+@media(max-width:420px){#ptag{display:none}}
+.sbar .x{min-height:40px;padding:0 4px}
+.sbody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,4vw,56px);padding:clamp(20px,3vw,40px) var(--pad) 40px;max-width:1240px;margin:auto}
+.cam{position:relative;aspect-ratio:4/3;background:#000;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#ghost{position:absolute;right:0;top:0;width:50%;height:100%;border-left:1.5px dashed var(--red)}
+#mask{position:absolute;left:0;top:0;width:50%;height:100%;background:rgba(244,241,235,.86);border-right:1.5px dashed var(--red);display:grid;place-items:center;text-align:center;padding:10px}
+#mask b{font:400 clamp(34px,6vw,56px)/.8 Italianno;color:var(--red);display:block;direction:ltr}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(130px,28vw,300px)/1 Anton;color:#fff;mix-blend-mode:difference;pointer-events:none}
+#count.pop{animation:pop .95s ease-out}
+@keyframes pop{0%{scale:1.35;opacity:0}20%{scale:1;opacity:1}100%{opacity:.1}}
+.corner{position:absolute;color:#fff;mix-blend-mode:difference;pointer-events:none}
+.corner.a{top:10px;left:12px}.corner.b{top:10px;right:12px}
+#nocam{position:absolute;inset:0;background:var(--bg);border:1px solid var(--ink);display:grid;place-items:center;text-align:center;padding:20px}
+#nocam b{display:block;font-weight:700;font-size:20px;margin-bottom:6px}
+#nocam p{color:var(--mute);font-size:14px;line-height:1.7;max-width:26em;margin:0 auto 16px}
+.hintrow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:16px}
+#hint{font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.3}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.thumbs i{aspect-ratio:4/3;background:#e4ded4 center/cover;display:grid;place-items:center;font:normal 400 10px "Space Mono";color:var(--mute)}
+.ctl{display:flex;flex-direction:column;gap:26px}
+.grp .mono{display:block;color:var(--mute);margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+.seg button{min-height:44px;font-size:14px;font-weight:600;border-inline-start:1px solid var(--ink)}
+.seg button:first-child{border-inline-start:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.inp{width:100%;min-height:46px;border:0;border-bottom:1px solid var(--ink);background:none;font:400 16px "IBM Plex Sans Arabic";padding:0 2px;color:var(--ink);border-radius:0}
+.inp::placeholder{color:#aaa39a}
+#go{width:100%;min-height:60px;font-size:16px}
+#go:disabled{opacity:.45;pointer-events:none}
+@media(max-width:860px){
+  .sbody{grid-template-columns:minmax(0,1fr);gap:22px;padding-bottom:110px}
+  .ctl{gap:20px}
+  .gobar{position:fixed;left:0;right:0;bottom:0;padding:12px var(--pad) calc(12px + var(--safe-b));background:var(--bg);border-top:1px solid var(--ink);z-index:4}
+}
+#flash{position:fixed;inset:0;background:#fff;z-index:250;opacity:0;pointer-events:none}
+#flash.on{animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#print{text-align:center}
+.pwrap{padding:clamp(24px,4vw,50px) var(--pad) 50px;max-width:900px;margin:auto}
+.pslot{width:min(360px,80vw);height:10px;margin:10px auto 0;background:var(--ink);position:relative;z-index:2}
+.pwin{width:min(270px,64vw);margin:0 auto;overflow:hidden;padding:0 16px 22px}
+#stripImg{width:100%;display:block;box-shadow:0 20px 40px rgba(0,0,0,.18);transform:translateY(-102%)}
+#print.go #stripImg{animation:out 4.2s steps(14,end) forwards,dev 5s 3.6s ease-out backwards}
+@keyframes out{to{transform:translateY(0)}}
+@keyframes dev{from{filter:brightness(2.2) contrast(.3)}to{filter:none}}
+#ptitle{display:flex;justify-content:center;align-items:baseline;gap:.2em;direction:ltr;margin-top:26px}
+#ptitle .en{font-size:clamp(56px,10vw,110px)}#ptitle .scr{font-size:clamp(52px,9vw,96px)}
+#pmsg{color:var(--mute);margin:12px auto 26px;max-width:28em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;opacity:0;transition:opacity .6s}
+#print.done .acts{opacity:1}
+#toast{position:fixed;bottom:calc(24px + var(--safe-b));left:50%;translate:-50% 0;z-index:260;background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+<div id="stage" hidden role="dialog" aria-label="داخل البوث">
+  <div class="sbar"><span class="mono" id="mlabel">[ Solo ]</span><span class="mono" id="frameno">Frame 01 / 04</span><button class="mono x" id="close">Close ✕</button></div>
+  <div class="sbody">
+    <div>
+      <div class="cam">
+        <video id="vid" playsinline muted autoplay></video>
+        <canvas id="ghost" width="300" height="450" hidden></canvas>
+        <div id="mask" hidden><div><b>your partner</b><span style="font-size:13px;font-weight:600">هنا مكان صاحبك</span></div></div>
+        <span class="mono corner a"><span class="dot" style="vertical-align:middle;margin-left:6px"></span> REC</span>
+        <span class="mono corner b" id="fname">B&amp;W · Classic</span>
+        <div id="nocam" hidden><div><b id="ncTitle">الكاميرا ما اشتغلت</b><p id="ncMsg"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="pill dark" id="retry">جرّب مرة ثانية</button><button class="pill" id="useFile">التقط بكاميرا الجوال</button></div></div></div>
+        <div id="count"></div>
+      </div>
+      <div class="hintrow"><p id="hint">ظبّط وقفتك</p><span class="mono" style="color:var(--mute);white-space:nowrap" id="hintNo">01 / 04</span></div>
+    </div>
+    <div class="ctl">
+      <div class="thumbs" id="thumbs"><i>01</i><i>02</i><i>03</i><i>04</i></div>
+      <div class="grp"><span class="mono">[ Filter ]</span><div class="seg" data-k="filter"><button data-v="classic" aria-pressed="true">كلاسيك</button><button data-v="ink" aria-pressed="false">حبر</button><button data-v="soft" aria-pressed="false">ناعم</button></div></div>
+      <div class="grp"><span class="mono">[ Paper ]</span><div class="seg" data-k="paper"><button data-v="white" aria-pressed="true">أبيض</button><button data-v="black" aria-pressed="false">أسود</button><button data-v="cream" aria-pressed="false">كريمي</button></div></div>
+      <div class="grp"><span class="mono">[ Caption ]</span><input class="inp" id="cap" maxlength="30" placeholder="سطر يطبع تحت الشريط"></div>
+      <div class="gobar"><button class="pill dark" id="go"><span class="dot"></span><span id="golabel">ابدأ العدّ</span></button></div>
+      <input type="file" id="snap" accept="image/*" capture="user" hidden>
+    </div>
+  </div>
+</div>
+
+<div id="print" hidden>
+  <div class="sbar"><span class="mono">[ Printing ]</span><span class="mono" id="ptag">Laqta — Photo/Booth</span><button class="mono x" id="close2">Close ✕</button></div>
+  <div class="pwrap">
+    <div class="pslot"></div>
+    <div class="pwin"><img id="stripImg" alt="شريط الصور"></div>
+    <h2 id="ptitle"><span class="en" id="pt1">Developing</span><span class="scr" id="pt2">…</span></h2>
+    <p id="pmsg">لا تهز الجوال، الصورة تتحمّض.</p>
+    <div class="acts" id="acts"></div>
+  </div>
+</div>
+<div id="flash"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const FW=600,FH=450,HW=300,N=4;
+const pad=n=>String(n).padStart(2,'0');
+const S={mode:'solo',filter:'classic',paper:'white',shots:[],partner:null,stream:null,busy:false,noCam:false,ready:false};
+const FIL={classic:{c:1.3,b:2,g:16,css:'grayscale(1) contrast(1.3)',n:'Classic'},ink:{c:1.9,b:-12,g:22,css:'grayscale(1) contrast(1.9) brightness(.95)',n:'Ink'},soft:{c:.85,b:22,g:12,css:'grayscale(1) contrast(.85) brightness(1.12)',n:'Soft'}};
+const PAPER={white:['#FAF8F4','#111'],black:['#111','#F4F1EB'],cream:['#ECE3D0','#2a1d14']};
+const HINTS={solo:['وضعية غلاف مجلة','اضحك من قلب','وجه غريب، لا تستحي','الأخيرة، خلّها أسطورية'],
+ duoA:['نص قلب بيدك عند الخط','مدّ يدك كأنك بتسلّم','ميّل راسك ناحية الخط','وضعية حرّة، فاجئه'],
+ duoB:['كمّل القلب من جهتك','سلّم عليه','ميّل عليه بعد','رد عليه بوضعية أقوى']};
+const LABEL={solo:'[ Solo ]',duoA:'[ Duo — your half ]',duoB:'[ Duo — complete ]'};
+const MQ=["Step in","Don't blink","3 — 2 — 1","Flash","Black & white","Four frames","Made for two","Smile"];
+{const one='<span>'+MQ.map(t=>t+'<svg viewBox="-10 -10 20 20"><use href="#st"/></svg>').join('')+'</span>';$('#mq').innerHTML=one+one}
+
+/* clock */
+const tick=()=>{const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())};tick();setInterval(tick,15000);
+
+/* reveal on scroll */
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(el=>io.observe(el))}
+
+/* opening curtain */
+{const v=$('#veil');let done=false;const open=()=>{if(done)return;done=true;v.classList.add('open');setTimeout(()=>v.classList.add('gone'),1700)};
+ v.addEventListener('click',open);setTimeout(open,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1600)}
+
+/* sound */
+let AC;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==='suspended'&&AC.resume()}catch(e){}return AC};
+function noise(d,f,v,t='highpass'){const c=ac();if(!c)return;const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=b;q.type=t;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(c.destination);s.start()}
+function beep(fr){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.2)}
+const shutter=()=>{noise(.06,2500,.5);setTimeout(()=>noise(.09,1200,.35),70)};
+const whirr=()=>{for(let i=0;i<14;i++)setTimeout(()=>noise(.22,300,.22,'lowpass'),i*300)};
+
+/* helpers */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function flash(){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('laqta.'+k);localStorage.setItem('laqta.'+k,v)}catch(e){}};
+function setSeg(k,v){S[k]=v;document.querySelectorAll(`.seg[data-k=${k}] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(k==='filter'){$('#vid').style.filter=FIL[v].css;$('#fname').textContent='B&W · '+FIL[v].n}store(k,v)}
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');b&&setSeg(g.dataset.k,b.dataset.v)}));
+{const f=store('filter'),p=store('paper');setSeg('filter',FIL[f]?f:'classic');setSeg('paper',PAPER[p]?p:'white')}
+
+/* camera */
+function camError(e){
+  const n=e&&e.name||'',inFrame=window.self!==window.top;let t='الكاميرا ما اشتغلت',m;
+  if(!window.isSecureContext)m='المتصفح يشغّل الكاميرا بس في رابط يبدأ بـ https. افتح الموقع من رابطه، أو التقط الصور بكاميرا الجوال.';
+  else if(!navigator.mediaDevices?.getUserMedia)m='هذا المتصفح ما يدعم الكاميرا هنا. جرّب Chrome أو Safari، أو التقط الصور بكاميرا الجوال.';
+  else if(n==='NotAllowedError'||n==='SecurityError'){t='الإذن مرفوض';m=inFrame?'الصفحة مفتوحة داخل معاينة تمنع الكاميرا. افتح الملف مباشرة في Chrome أو Safari.':'اسمح للموقع يستخدم الكاميرا من إعدادات المتصفح (رمز القفل جنب الرابط)، وبعدها جرّب مرة ثانية.'}
+  else if(n==='NotFoundError'||n==='OverconstrainedError'){t='ما لقينا كاميرا';m='تأكد إن جهازك فيه كاميرا أمامية، أو التقط الصور من الزر.'}
+  else if(n==='NotReadableError'){t='الكاميرا مشغولة';m='فيه برنامج ثاني يستخدم الكاميرا (زوم، فيس تايم…). سكّره وجرّب مرة ثانية.'}
+  else m='صار خلل بسيط. جرّب مرة ثانية، أو التقط الصور بكاميرا الجوال.';
+  $('#ncTitle').textContent=t;$('#ncMsg').textContent=m;$('#nocam').hidden=false;
+}
+async function startCam(){
+  $('#nocam').hidden=true;S.noCam=false;S.ready=false;updGo();
+  try{
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw {name:'Unsupported'};
+    try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false})}
+    catch(e){if(e.name==='OverconstrainedError')S.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+    const v=$('#vid');v.srcObject=S.stream;v.setAttribute('playsinline','');v.muted=true;
+    await new Promise(r=>{if(v.readyState>=1)r();else v.onloadedmetadata=r});
+    await v.play().catch(()=>{});
+    for(let i=0;i<40&&!v.videoWidth;i++)await sleep(50);
+    S.ready=true;
+  }catch(e){S.noCam=true;camError(e)}
+  updGo();
+}
+function stopCam(){S.stream?.getTracks().forEach(t=>t.stop());S.stream=null;S.ready=false}
+$('#retry').addEventListener('click',()=>{stopCam();startCam()});
+$('#useFile').addEventListener('click',()=>{S.noCam=true;$('#nocam').hidden=true;updGo();$('#snap').click()});
+
+/* processing */
+function cover(src,sw,sh,mir){const c=document.createElement('canvas');c.width=FW;c.height=FH;const x=c.getContext('2d'),r=FW/FH;let w=sw,h=sw/r;if(h>sh){h=sh;w=sh*r}if(mir){x.translate(FW,0);x.scale(-1,1)}x.drawImage(src,(sw-w)/2,(sh-h)/2,w,h,0,0,FW,FH);return c}
+function bw(c){const x=c.getContext('2d'),f=FIL[S.filter],im=x.getImageData(0,0,FW,FH),d=im.data;
+  for(let i=0;i<d.length;i+=4){let L=.299*d[i]+.587*d[i+1]+.114*d[i+2];L=(L-128)*f.c+128+f.b+(Math.random()-.5)*f.g;d[i]=d[i+1]=d[i+2]=L<0?0:L>255?255:L}
+  x.putImageData(im,0,0);const g=x.createRadialGradient(FW/2,FH/2,FH*.35,FW/2,FH/2,FW*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=g;x.fillRect(0,0,FW,FH);return c}
+function addShot(c){const i=S.shots.length;if(S.mode==='duoB')c.getContext('2d').drawImage(S.partner[i],HW,0,HW,FH);S.shots.push(c);const t=$('#thumbs').children[i];t.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.6)})`;t.textContent=''}
+function step(){const i=Math.min(S.shots.length,N-1),done=S.shots.length>=N;$('#hint').textContent=done?'تمّ. الطابعة تشتغل…':HINTS[S.mode][i];$('#frameno').textContent=`Frame ${pad(i+1)} / ${pad(N)}`;$('#hintNo').textContent=`${pad(i+1)} / ${pad(N)}`;
+  if(S.mode==='duoB'&&!done){const g=$('#ghost').getContext('2d');g.clearRect(0,0,HW,FH);g.drawImage(S.partner[i],0,0)}}
+function reset(){S.shots=[];[...$('#thumbs').children].forEach((t,i)=>{t.style.backgroundImage='';t.textContent=pad(i+1)})}
+function updGo(){const l=$('#golabel');if(S.busy)l.textContent='لا تتحرك…';else if(S.noCam)l.textContent=S.shots.length<N?`التقط اللقطة ${S.shots.length+1} بالكاميرا`:'…';else l.textContent=S.ready?'ابدأ العدّ':'نشغّل الكاميرا…';$('#go').disabled=S.busy||(!S.noCam&&!S.ready)}
+async function countdown(){const c=$('#count');for(const n of [3,2,1]){c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');beep(n===1?1320:880);await sleep(1000)}c.textContent=''}
+async function run(){
+  if(S.busy)return;ac();
+  if(S.noCam){$('#snap').click();return}
+  if(!S.ready)return;
+  S.busy=true;reset();updGo();
+  for(let i=0;i<N;i++){step();await sleep(i?900:300);await countdown();const v=$('#vid');flash();shutter();addShot(bw(cover(v,v.videoWidth||FW,v.videoHeight||FH,true)));await sleep(650)}
+  step();S.busy=false;updGo();await sleep(400);finish();
+}
+$('#go').addEventListener('click',run);
+$('#snap').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=await loadImg(f);flash();shutter();addShot(bw(cover(im,im.naturalWidth,im.naturalHeight,false)));step();updGo();if(S.shots.length===N){await sleep(600);finish()}});
+
+function openStage(mode){
+  S.mode=mode;S.busy=false;reset();
+  $('#mlabel').textContent=LABEL[mode];$('#ghost').hidden=mode!=='duoB';$('#mask').hidden=mode!=='duoA';
+  $('#print').hidden=true;$('#stage').hidden=false;$('#stage').scrollTop=0;document.body.style.overflow='hidden';step();$('#hint').textContent=mode==='solo'?'ظبّط وقفتك':HINTS[mode][0];
+  startCam();
+}
+function closeAll(){stopCam();S.busy=false;$('#stage').hidden=true;$('#print').hidden=true;document.body.style.overflow='';$('#booth').classList.remove('open')}
+$('#close').addEventListener('click',closeAll);$('#close2').addEventListener('click',closeAll);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.busy)closeAll()});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ac();$('#booth').classList.add('open');noise(.5,900,.1,'bandpass');setTimeout(()=>openStage(b.dataset.go),b.id==='booth'?700:250)}));
+
+/* prints */
+function star(x,cx,cy,r){x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fill()}
+const dstr=()=>{const d=new Date();return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+function drawStrip(){
+  const M=36,G=22,FOOT=240,W=FW+M*2,H=M+FH*N+G*(N-1)+FOOT,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),[bg,ink]=PAPER[S.paper];
+  x.fillStyle=bg;x.fillRect(0,0,W,H);S.shots.forEach((s,i)=>x.drawImage(s,M,M+i*(FH+G)));
+  const y=M+FH*N+G*(N-1);x.textAlign='center';
+  x.fillStyle='#C1201B';x.font='150px Italianno';x.fillText('Laqta',W/2,y+118);
+  x.fillStyle=ink;x.font='18px "Space Mono"';x.fillText(`PHOTO/BOOTH — ${dstr()}`,W/2,y+160);
+  const cap=$('#cap').value.trim()||(S.mode==='duoB'?'شريط لاثنين':'');if(cap){x.direction='rtl';x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(cap,W/2,y+204)}
+  x.fillStyle='#C1201B';star(x,M+26,y+60,16);star(x,W-M-30,y+96,10);return c}
+const INV={W:700,H:1250,slots:[[360,200],[40,200],[360,670],[40,670]]};
+function drawInvite(){
+  const c=document.createElement('canvas');c.width=INV.W;c.height=INV.H;const x=c.getContext('2d');x.fillStyle='#F4F1EB';x.fillRect(0,0,INV.W,INV.H);
+  x.fillStyle='#111';x.textAlign='center';x.font='100px Anton';x.fillText('YOUR TURN',INV.W/2,112);
+  x.direction='rtl';x.font='600 30px "IBM Plex Sans Arabic"';x.fillText('دورك تكمّل! افتح «لقطة» واختر «وصلتك دعوة؟»',INV.W/2,166);
+  S.shots.forEach((s,i)=>{const [a,b]=INV.slots[i];x.drawImage(s,HW,0,HW,FH,a,b,HW,FH)});
+  x.direction='ltr';x.fillStyle='#C1201B';x.font='110px Italianno';x.fillText('Laqta',INV.W/2,1212);x.fillStyle='#111';x.font='16px "Space Mono"';x.fillText('[ DUO — HALF 01 ]',INV.W/2,1236);
+  x.fillStyle='#C1201B';star(x,70,70,16);star(x,630,1190,14);return c}
+
+/* finish */
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`};
+function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('انحفظت في جهازك')}
+async function share(b,n,t){const f=new File([b],n,{type:'image/png'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Laqta',text:t});return}}catch(e){if(e.name==='AbortError')return}save(b,n);toast('انحفظت، أرسلها له واتساب')}
+async function finish(){
+  stopCam();try{await Promise.all(['150px Italianno','100px Anton','18px "Space Mono"','600 26px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const inv=S.mode==='duoA',c=inv?drawInvite():drawStrip(),blob=await toBlob(c),name=(inv?'laqta-invite-':'laqta-')+stamp()+'.png';
+  const P=$('#print');$('#stripImg').src=URL.createObjectURL(blob);document.querySelector('.pwin').style.width=inv?'min(360px,82vw)':'';
+  $('#pt1').textContent='Developing';$('#pt2').textContent='…';$('#pmsg').textContent='لا تهز الجوال، الصورة تتحمّض.';
+  const A=$('#acts');A.innerHTML='';const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='pill '+cls;b.textContent=t;b.addEventListener('click',fn);A.appendChild(b)};
+  if(inv){mk('أرسلها لصاحبك','dark',()=>share(blob,name,'دورك تكمّل الصورة'));mk('احفظ الدعوة','',()=>save(blob,name))}
+  else{mk('احفظ الشريط','dark',()=>save(blob,name));mk('شارك','',()=>share(blob,name,'من Laqta Photo/Booth'))}
+  mk('صوّر من جديد','',()=>openStage(S.mode));
+  $('#stage').hidden=true;P.hidden=false;P.scrollTop=0;P.classList.remove('go','done');void P.offsetWidth;P.classList.add('go');whirr();
+  setTimeout(()=>{P.classList.add('done');$('#pt1').textContent=inv?'Your':'Printed';$('#pt2').textContent=inv?'half':'with love';$('#pmsg').textContent=inv?'هذي دعوتك. أرسلها لصاحبك، يفتح الموقع ويختار «وصلتك دعوة؟» ويكمّل من جهته.':'تحمّض. احفظه قبل لا يضيع.'},matchMedia('(prefers-reduced-motion:reduce)').matches?50:4700);
+}
+
+/* invite upload */
+function loadImg(f){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(f)})}
+$('#invite').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('#invErr').textContent='';if(!f)return;
+  try{const im=await loadImg(f),w=im.naturalWidth,h=im.naturalHeight;if(Math.abs(w/h-INV.W/INV.H)>.03)throw 0;const sx=w/INV.W,sy=h/INV.H;
+    S.partner=INV.slots.map(([a,b])=>{const c=document.createElement('canvas');c.width=HW;c.height=FH;c.getContext('2d').drawImage(im,a*sx,b*sy,HW*sx,FH*sy,0,0,HW,FH);return c});
+    ac();openStage('duoB');
+  }catch(_){$('#invErr').textContent='هذي مو صورة دعوة من Laqta. اطلب منه يرسل صورة «YOUR TURN» نفسها.'}});
+}
+</script>
+</body>
+</html>
